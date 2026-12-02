@@ -267,3 +267,23 @@ class TransmissionDataUpdateCoordinator(DataUpdateCoordinator[SessionStats]):
         if self._session is None:
             return None
         return self._session.speed_limit_down_enabled
+
+    def set_upload_speed_limit(self, limit: int) -> None:
+        """Set the upload speed limit in kB/s."""
+        self.api.set_session(speed_limit_up=limit)
+
+    def get_upload_speed_limit(self) -> int | None:
+        """Get the upload speed limit in kB/s."""
+        if self._session is None:
+            return None
+        return self._session.speed_limit_up
+
+    def set_upload_speed_limit_enabled(self, is_enabled: bool) -> None:
+        """Set whether the upload speed limit is enforced."""
+        self.api.set_session(speed_limit_up_enabled=is_enabled)
+
+    def get_upload_speed_limit_enabled(self) -> bool | None:
+        """Get whether the upload speed limit is enforced."""
+        if self._session is None:
+            return None
+        return self._session.speed_limit_up_enabled

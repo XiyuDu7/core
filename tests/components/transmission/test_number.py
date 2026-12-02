@@ -70,3 +70,54 @@ async def test_set_download_speed_limit(
     state = hass.states.get(DOWNLOAD_SPEED_LIMIT_ENTITY_ID)
     assert state is not None
     assert state.state == "500"
+
+
+async def test_set_upload_speed_limit(
+    hass: HomeAssistant,
+    mock_transmission_client: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test setting the upload speed limit leaves the download settings unchanged."""
+    client = mock_transmission_client.return_value
+
+    session_fields = {
+        "alt-speed-enabled": False,
+        "download-dir": "/downloads",
+        "speed-limit-down": 100,
+        "speed-limit-down-enabled": False,
+        "speed-limit-up": 50,
+        "speed-limit-up-enabled": False,
+    }
+
+    def set_session_side_effect(**kwargs: int) -> None:
+        for key, value in kwargs.items():
+            session_fields[key.replace("_", "-")] = value
+
+    client.set_session.side_effect = set_session_side_effect
+    client.get_session.side_effect = lambda: Session(fields=session_fields)
+
+    await setup_integration(hass, mock_config_entry)
+
+    state = hass.states.get("number.transmission_upload_speed_limit")
+    assert state is not None
+    assert state.state == "50"
+
+    await hass.services.async_call(
+        NUMBER_DOMAIN,
+        SERVICE_SET_VALUE,
+        {ATTR_ENTITY_ID: "number.transmission_upload_speed_limit", ATTR_VALUE: 200},
+        blocking=True,
+    )
+
+    client.set_session.assert_called_once_with(speed_limit_up=200)
+
+    expected_states = {
+        "number.transmission_upload_speed_limit": "200",
+        "switch.transmission_limit_upload_speed": "off",
+        DOWNLOAD_SPEED_LIMIT_ENTITY_ID: "100",
+        "switch.transmission_limit_download_speed": "off",
+    }
+    for entity_id, expected_state in expected_states.items():
+        state = hass.states.get(entity_id)
+        assert state is not None
+        assert state.state == expected_state

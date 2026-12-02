@@ -198,3 +198,60 @@ async def test_download_speed_limit_switch(
     state = hass.states.get("switch.transmission_limit_download_speed")
     assert state is not None
     assert state.state == expected_state
+
+
+@pytest.mark.parametrize(
+    ("service", "enabled", "expected_state"),
+    [
+        pytest.param(SERVICE_TURN_ON, True, "on", id="turn_on"),
+        pytest.param(SERVICE_TURN_OFF, False, "off", id="turn_off"),
+    ],
+)
+async def test_upload_speed_limit_switch(
+    hass: HomeAssistant,
+    mock_transmission_client: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+    service: str,
+    enabled: bool,
+    expected_state: str,
+) -> None:
+    """Test the upload limit switch leaves the other limit settings unchanged."""
+    client = mock_transmission_client.return_value
+
+    session_fields = {
+        "alt-speed-enabled": False,
+        "download-dir": "/downloads",
+        "speed-limit-down": 100,
+        "speed-limit-down-enabled": False,
+        "speed-limit-up": 50,
+        "speed-limit-up-enabled": not enabled,
+    }
+
+    def set_session_side_effect(**kwargs: bool) -> None:
+        for key, value in kwargs.items():
+            session_fields[key.replace("_", "-")] = value
+
+    client.set_session.side_effect = set_session_side_effect
+    client.get_session.side_effect = lambda: Session(fields=session_fields)
+
+    await setup_integration(hass, mock_config_entry)
+
+    await hass.services.async_call(
+        SWITCH_DOMAIN,
+        service,
+        {ATTR_ENTITY_ID: "switch.transmission_limit_upload_speed"},
+        blocking=True,
+    )
+
+    client.set_session.assert_called_once_with(speed_limit_up_enabled=enabled)
+
+    expected_states = {
+        "switch.transmission_limit_upload_speed": expected_state,
+        "number.transmission_upload_speed_limit": "50",
+        "switch.transmission_limit_download_speed": "off",
+        "number.transmission_download_speed_limit": "100",
+    }
+    for entity_id, expected in expected_states.items():
+        state = hass.states.get(entity_id)
+        assert state is not None
+        assert state.state == expected

@@ -58,6 +58,9 @@
     "number": {
       "download_speed_limit": {
         "name": "Download speed limit"
+      },
+      "upload_speed_limit": {
+        "name": "Upload speed limit"
       }
     },
     "sensor": {
@@ -127,6 +130,9 @@
       },
       "turtle_mode": {
         "name": "Turtle mode"
+      },
+      "upload_speed_limit_enabled": {
+        "name": "Limit upload speed"
       }
     }
   },
