@@ -43,7 +43,7 @@ async def test_set_download_speed_limit(
     """Test setting the download speed limit writes it to Transmission."""
     client = mock_transmission_client.return_value
 
-    session_fields = {"download-dir": "/downloads", "speed-limit-down": 100}
+    session_fields = dict(client.get_session.return_value.fields)
 
     def set_session_side_effect(**kwargs: int) -> None:
         if "speed_limit_down" in kwargs:
@@ -80,14 +80,7 @@ async def test_set_upload_speed_limit(
     """Test setting the upload speed limit leaves the download settings unchanged."""
     client = mock_transmission_client.return_value
 
-    session_fields = {
-        "alt-speed-enabled": False,
-        "download-dir": "/downloads",
-        "speed-limit-down": 100,
-        "speed-limit-down-enabled": False,
-        "speed-limit-up": 50,
-        "speed-limit-up-enabled": False,
-    }
+    session_fields = dict(client.get_session.return_value.fields)
 
     def set_session_side_effect(**kwargs: int) -> None:
         for key, value in kwargs.items():

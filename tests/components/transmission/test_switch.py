@@ -119,17 +119,15 @@ async def test_turtle_mode_switch(
     """Test turtle mode switch."""
     client = mock_transmission_client.return_value
 
-    current_alt_speed = not alt_speed_enabled
+    session_fields = dict(client.get_session.return_value.fields)
+    session_fields["alt-speed-enabled"] = not alt_speed_enabled
 
-    def set_session_side_effect(**kwargs):
-        nonlocal current_alt_speed
+    def set_session_side_effect(**kwargs: bool) -> None:
         if "alt_speed_enabled" in kwargs:
-            current_alt_speed = kwargs["alt_speed_enabled"]
+            session_fields["alt-speed-enabled"] = kwargs["alt_speed_enabled"]
 
     client.set_session.side_effect = set_session_side_effect
-    client.get_session.side_effect = lambda: Session(
-        fields={"alt-speed-enabled": current_alt_speed}
-    )
+    client.get_session.side_effect = lambda: Session(fields=session_fields)
 
     mock_config_entry.add_to_hass(hass)
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
@@ -167,11 +165,8 @@ async def test_download_speed_limit_switch(
     """Test the switch that enforces the download speed limit."""
     client = mock_transmission_client.return_value
 
-    session_fields = {
-        "download-dir": "/downloads",
-        "speed-limit-down": 100,
-        "speed-limit-down-enabled": not enabled,
-    }
+    session_fields = dict(client.get_session.return_value.fields)
+    session_fields["speed-limit-down-enabled"] = not enabled
 
     def set_session_side_effect(**kwargs: bool) -> None:
         if "speed_limit_down_enabled" in kwargs:
@@ -218,14 +213,8 @@ async def test_upload_speed_limit_switch(
     """Test the upload limit switch leaves the other limit settings unchanged."""
     client = mock_transmission_client.return_value
 
-    session_fields = {
-        "alt-speed-enabled": False,
-        "download-dir": "/downloads",
-        "speed-limit-down": 100,
-        "speed-limit-down-enabled": False,
-        "speed-limit-up": 50,
-        "speed-limit-up-enabled": not enabled,
-    }
+    session_fields = dict(client.get_session.return_value.fields)
+    session_fields["speed-limit-up-enabled"] = not enabled
 
     def set_session_side_effect(**kwargs: bool) -> None:
         for key, value in kwargs.items():
