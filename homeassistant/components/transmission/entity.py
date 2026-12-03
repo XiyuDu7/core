@@ -49,7 +49,6 @@ class TransmissionEntity(CoordinatorEntity[TransmissionDataUpdateCoordinator]):
 
         # Transmission applies some writes asynchronously.
         await asyncio.sleep(AFTER_WRITE_SLEEP)
-        # await self.coordinator.async_request_refresh()
         await self.coordinator.async_refresh()
         if not self.coordinator.last_update_success:
             raise HomeAssistantError(
