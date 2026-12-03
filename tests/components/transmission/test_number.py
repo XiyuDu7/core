@@ -2,6 +2,7 @@
 
 from unittest.mock import AsyncMock, patch
 
+import pytest
 from syrupy.assertion import SnapshotAssertion
 from transmission_rpc.session import Session
 
@@ -35,10 +36,18 @@ async def test_numbers(
     await snapshot_platform(hass, entity_registry, snapshot, mock_config_entry.entry_id)
 
 
+@pytest.mark.parametrize(
+    "confirmed_value",
+    [
+        pytest.param(500, id="normal_write"),
+        pytest.param(400, id="different_readback"),
+    ],
+)
 async def test_set_download_speed_limit(
     hass: HomeAssistant,
     mock_transmission_client: AsyncMock,
     mock_config_entry: MockConfigEntry,
+    confirmed_value: int,
 ) -> None:
     """Test setting the download speed limit writes it to Transmission."""
     client = mock_transmission_client.return_value
@@ -47,7 +56,7 @@ async def test_set_download_speed_limit(
 
     def set_session_side_effect(**kwargs: int) -> None:
         if "speed_limit_down" in kwargs:
-            session_fields["speed-limit-down"] = kwargs["speed_limit_down"]
+            session_fields["speed-limit-down"] = confirmed_value
 
     client.set_session.side_effect = set_session_side_effect
     client.get_session.side_effect = lambda: Session(fields=session_fields)
@@ -67,9 +76,17 @@ async def test_set_download_speed_limit(
 
     client.set_session.assert_called_once_with(speed_limit_down=500)
 
-    state = hass.states.get(DOWNLOAD_SPEED_LIMIT_ENTITY_ID)
-    assert state is not None
-    assert state.state == "500"
+    expected_states = {
+        DOWNLOAD_SPEED_LIMIT_ENTITY_ID: str(confirmed_value),
+        "switch.transmission_limit_download_speed": "off",
+        "number.transmission_upload_speed_limit": "50",
+        "switch.transmission_limit_upload_speed": "off",
+    }
+
+    for entity_id, expected_state in expected_states.items():
+        state = hass.states.get(entity_id)
+        assert state is not None
+        assert state.state == expected_state
 
 
 async def test_set_upload_speed_limit(
