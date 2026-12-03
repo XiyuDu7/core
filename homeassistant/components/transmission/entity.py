@@ -3,6 +3,9 @@
 import asyncio
 from collections.abc import Callable
 
+from transmission_rpc import TransmissionError
+
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import EntityDescription
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -35,7 +38,21 @@ class TransmissionEntity(CoordinatorEntity[TransmissionDataUpdateCoordinator]):
 
     async def _async_write_and_refresh(self, write_func: Callable[[], None]) -> None:
         """Run a blocking write on the client, then refresh the coordinator."""
-        await self.hass.async_add_executor_job(write_func)
+        try:
+            await self.hass.async_add_executor_job(write_func)
+        except TransmissionError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="service_error",
+                translation_placeholders={"error": str(err)},
+            ) from err
+
         # Transmission applies some writes asynchronously.
         await asyncio.sleep(AFTER_WRITE_SLEEP)
-        await self.coordinator.async_request_refresh()
+        # await self.coordinator.async_request_refresh()
+        await self.coordinator.async_refresh()
+        if not self.coordinator.last_update_success:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="session_refresh_failed",
+            ) from self.coordinator.last_exception

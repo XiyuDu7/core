@@ -143,6 +143,9 @@
     "service_error": {
       "message": "An error occurred while communicating with Transmission: {error}"
     },
+    "session_refresh_failed": {
+      "message": "Home Assistant could not confirm the current Transmission session state after the change."
+    },
     "version_error": {
       "message": "You are running {transmission_version} of Transmission. Minimum required version is {min_version}. Please upgrade Transmission and then restart Home Assistant."
     }
