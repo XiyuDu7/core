@@ -190,9 +190,17 @@ async def test_download_speed_limit_switch(
 
     client.set_session.assert_called_once_with(speed_limit_down_enabled=enabled)
 
-    state = hass.states.get("switch.transmission_limit_download_speed")
-    assert state is not None
-    assert state.state == expected_state
+    expected_states = {
+        "switch.transmission_limit_download_speed": expected_state,
+        "number.transmission_download_speed_limit": "100",
+        "number.transmission_upload_speed_limit": "50",
+        "switch.transmission_limit_upload_speed": "off",
+    }
+
+    for entity_id, expected in expected_states.items():
+        state = hass.states.get(entity_id)
+        assert state is not None
+        assert state.state == expected
 
 
 @pytest.mark.parametrize(

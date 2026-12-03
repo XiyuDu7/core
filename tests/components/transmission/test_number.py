@@ -2,6 +2,7 @@
 
 from unittest.mock import AsyncMock, patch
 
+import pytest
 from syrupy.assertion import SnapshotAssertion
 from transmission_rpc.session import Session
 
@@ -10,8 +11,10 @@ from homeassistant.components.number import (
     DOMAIN as NUMBER_DOMAIN,
     SERVICE_SET_VALUE,
 )
+from homeassistant.components.transmission.number import MAX_SPEED_LIMIT
 from homeassistant.const import ATTR_ENTITY_ID, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 
 from . import setup_integration
@@ -35,10 +38,18 @@ async def test_numbers(
     await snapshot_platform(hass, entity_registry, snapshot, mock_config_entry.entry_id)
 
 
+@pytest.mark.parametrize(
+    "confirmed_value",
+    [
+        pytest.param(500, id="normal_write"),
+        pytest.param(400, id="different_readback"),
+    ],
+)
 async def test_set_download_speed_limit(
     hass: HomeAssistant,
     mock_transmission_client: AsyncMock,
     mock_config_entry: MockConfigEntry,
+    confirmed_value: int,
 ) -> None:
     """Test setting the download speed limit writes it to Transmission."""
     client = mock_transmission_client.return_value
@@ -47,7 +58,7 @@ async def test_set_download_speed_limit(
 
     def set_session_side_effect(**kwargs: int) -> None:
         if "speed_limit_down" in kwargs:
-            session_fields["speed-limit-down"] = kwargs["speed_limit_down"]
+            session_fields["speed-limit-down"] = confirmed_value
 
     client.set_session.side_effect = set_session_side_effect
     client.get_session.side_effect = lambda: Session(fields=session_fields)
@@ -67,9 +78,17 @@ async def test_set_download_speed_limit(
 
     client.set_session.assert_called_once_with(speed_limit_down=500)
 
-    state = hass.states.get(DOWNLOAD_SPEED_LIMIT_ENTITY_ID)
-    assert state is not None
-    assert state.state == "500"
+    expected_states = {
+        DOWNLOAD_SPEED_LIMIT_ENTITY_ID: str(confirmed_value),
+        "switch.transmission_limit_download_speed": "off",
+        "number.transmission_upload_speed_limit": "50",
+        "switch.transmission_limit_upload_speed": "off",
+    }
+
+    for entity_id, expected_state in expected_states.items():
+        state = hass.states.get(entity_id)
+        assert state is not None
+        assert state.state == expected_state
 
 
 async def test_set_upload_speed_limit(
@@ -114,3 +133,51 @@ async def test_set_upload_speed_limit(
         state = hass.states.get(entity_id)
         assert state is not None
         assert state.state == expected_state
+
+
+@pytest.mark.parametrize(
+    ("entity_id", "initial_value"),
+    [
+        pytest.param(DOWNLOAD_SPEED_LIMIT_ENTITY_ID, "100", id="download"),
+        pytest.param("number.transmission_upload_speed_limit", "50", id="upload"),
+    ],
+)
+@pytest.mark.parametrize(
+    "invalid_value",
+    [
+        pytest.param(-1, id="below_min"),
+        pytest.param(MAX_SPEED_LIMIT + 1, id="above_max"),
+    ],
+)
+async def test_speed_limit_rejects_invalid_values(
+    hass: HomeAssistant,
+    mock_transmission_client: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+    entity_id: str,
+    initial_value: str,
+    invalid_value: int,
+) -> None:
+    """Test that invalid speed limits are rejected without an RPC write."""
+    client = mock_transmission_client.return_value
+
+    await setup_integration(hass, mock_config_entry)
+
+    with pytest.raises(ServiceValidationError) as exc:
+        await hass.services.async_call(
+            NUMBER_DOMAIN,
+            SERVICE_SET_VALUE,
+            {ATTR_ENTITY_ID: entity_id, ATTR_VALUE: invalid_value},
+            blocking=True,
+        )
+
+    assert exc.value.translation_domain == NUMBER_DOMAIN
+    assert exc.value.translation_key == "out_of_range"
+    assert exc.value.translation_placeholders is not None
+    assert float(exc.value.translation_placeholders["min_value"]) == 0
+    assert float(exc.value.translation_placeholders["max_value"]) == MAX_SPEED_LIMIT
+
+    client.set_session.assert_not_called()
+
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == initial_value
