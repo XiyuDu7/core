@@ -11,8 +11,10 @@ from homeassistant.components.number import (
     DOMAIN as NUMBER_DOMAIN,
     SERVICE_SET_VALUE,
 )
+from homeassistant.components.transmission.number import MAX_SPEED_LIMIT
 from homeassistant.const import ATTR_ENTITY_ID, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 
 from . import setup_integration
@@ -131,3 +133,51 @@ async def test_set_upload_speed_limit(
         state = hass.states.get(entity_id)
         assert state is not None
         assert state.state == expected_state
+
+
+@pytest.mark.parametrize(
+    ("entity_id", "initial_value"),
+    [
+        pytest.param(DOWNLOAD_SPEED_LIMIT_ENTITY_ID, "100", id="download"),
+        pytest.param("number.transmission_upload_speed_limit", "50", id="upload"),
+    ],
+)
+@pytest.mark.parametrize(
+    "invalid_value",
+    [
+        pytest.param(-1, id="below_min"),
+        pytest.param(MAX_SPEED_LIMIT + 1, id="above_max"),
+    ],
+)
+async def test_speed_limit_rejects_invalid_values(
+    hass: HomeAssistant,
+    mock_transmission_client: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+    entity_id: str,
+    initial_value: str,
+    invalid_value: int,
+) -> None:
+    """Test that invalid speed limits are rejected without an RPC write."""
+    client = mock_transmission_client.return_value
+
+    await setup_integration(hass, mock_config_entry)
+
+    with pytest.raises(ServiceValidationError) as exc:
+        await hass.services.async_call(
+            NUMBER_DOMAIN,
+            SERVICE_SET_VALUE,
+            {ATTR_ENTITY_ID: entity_id, ATTR_VALUE: invalid_value},
+            blocking=True,
+        )
+
+    assert exc.value.translation_domain == NUMBER_DOMAIN
+    assert exc.value.translation_key == "out_of_range"
+    assert exc.value.translation_placeholders is not None
+    assert float(exc.value.translation_placeholders["min_value"]) == 0
+    assert float(exc.value.translation_placeholders["max_value"]) == MAX_SPEED_LIMIT
+
+    client.set_session.assert_not_called()
+
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == initial_value
