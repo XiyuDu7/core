@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from syrupy.assertion import SnapshotAssertion
+from transmission_rpc import TransmissionError
 from transmission_rpc.session import Session
 
 from homeassistant.components.number import (
@@ -12,9 +13,9 @@ from homeassistant.components.number import (
     SERVICE_SET_VALUE,
 )
 from homeassistant.components.transmission.number import MAX_SPEED_LIMIT
-from homeassistant.const import ATTR_ENTITY_ID, Platform
+from homeassistant.const import ATTR_ENTITY_ID, STATE_UNAVAILABLE, Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 
 from . import setup_integration
@@ -181,3 +182,42 @@ async def test_speed_limit_rejects_invalid_values(
     state = hass.states.get(entity_id)
     assert state is not None
     assert state.state == initial_value
+
+
+async def test_set_upload_speed_limit_readback_failure(
+    hass: HomeAssistant,
+    mock_transmission_client: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Report a failed readback after writing the upload limit."""
+    client = mock_transmission_client.return_value
+    entity_id = "number.transmission_upload_speed_limit"
+    await setup_integration(hass, mock_config_entry)
+
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == "50"
+
+    client.get_session.reset_mock()
+
+    def fail_readback_after_write(**kwargs: int) -> None:
+        client.get_session.side_effect = TransmissionError("Readback failed")
+
+    client.set_session.side_effect = fail_readback_after_write
+
+    with pytest.raises(HomeAssistantError) as exc:
+        await hass.services.async_call(
+            NUMBER_DOMAIN,
+            SERVICE_SET_VALUE,
+            {ATTR_ENTITY_ID: entity_id, ATTR_VALUE: 200},
+            blocking=True,
+        )
+
+    client.set_session.assert_called_once_with(speed_limit_up=200)
+    client.get_session.assert_called_once()
+    assert exc.value.translation_domain == "transmission"
+    assert exc.value.translation_key == "session_refresh_failed"
+
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_UNAVAILABLE
