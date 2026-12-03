@@ -123,7 +123,7 @@
     },
     "switch": {
       "download_speed_limit_enabled": {
-        "name": "Limit download speed"
+        "name": "Download speed limit enabled"
       },
       "on_off": {
         "name": "Switch"
@@ -132,7 +132,7 @@
         "name": "Turtle mode"
       },
       "upload_speed_limit_enabled": {
-        "name": "Limit upload speed"
+        "name": "Upload speed limit enabled"
       }
     }
   },

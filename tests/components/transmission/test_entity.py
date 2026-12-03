@@ -62,7 +62,7 @@ WRITE_PATHS = [
     pytest.param(
         SWITCH_DOMAIN,
         SERVICE_TURN_ON,
-        "switch.transmission_limit_download_speed",
+        "switch.transmission_download_speed_limit_enabled",
         {},
         "set_session",
         call.write(speed_limit_down_enabled=True),
@@ -71,7 +71,7 @@ WRITE_PATHS = [
     pytest.param(
         SWITCH_DOMAIN,
         SERVICE_TURN_OFF,
-        "switch.transmission_limit_download_speed",
+        "switch.transmission_download_speed_limit_enabled",
         {},
         "set_session",
         call.write(speed_limit_down_enabled=False),
@@ -89,7 +89,7 @@ WRITE_PATHS = [
     pytest.param(
         SWITCH_DOMAIN,
         SERVICE_TURN_ON,
-        "switch.transmission_limit_upload_speed",
+        "switch.transmission_upload_speed_limit_enabled",
         {},
         "set_session",
         call.write(speed_limit_up_enabled=True),
@@ -98,7 +98,7 @@ WRITE_PATHS = [
     pytest.param(
         SWITCH_DOMAIN,
         SERVICE_TURN_OFF,
-        "switch.transmission_limit_upload_speed",
+        "switch.transmission_upload_speed_limit_enabled",
         {},
         "set_session",
         call.write(speed_limit_up_enabled=False),

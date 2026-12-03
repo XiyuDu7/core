@@ -1,5 +1,5 @@
 # serializer version: 1
-# name: test_switches[switch.transmission_limit_download_speed-entry]
+# name: test_switches[switch.transmission_download_speed_limit_enabled-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -13,7 +13,7 @@
     'disabled_by': None,
     'domain': 'switch',
     'entity_category': <EntityCategory.CONFIG: 'config'>,
-    'entity_id': 'switch.transmission_limit_download_speed',
+    'entity_id': 'switch.transmission_download_speed_limit_enabled',
     'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
@@ -21,12 +21,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'Limit download speed',
+    'object_id_base': 'Download speed limit enabled',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'Limit download speed',
+    'original_name': 'Download speed limit enabled',
     'platform': 'transmission',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -36,63 +36,13 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_switches[switch.transmission_limit_download_speed-state]
+# name: test_switches[switch.transmission_download_speed_limit_enabled-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Transmission Limit download speed',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Transmission Download speed limit enabled',
     }),
     'context': <ANY>,
-    'entity_id': 'switch.transmission_limit_download_speed',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'off',
-  })
-# ---
-# name: test_switches[switch.transmission_limit_upload_speed-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ANY>,
-    'device_class': None,
-    'device_id': <ANY>,
-    'disabled_by': None,
-    'domain': 'switch',
-    'entity_category': <EntityCategory.CONFIG: 'config'>,
-    'entity_id': 'switch.transmission_limit_upload_speed',
-    'has_entity_name': True,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'Limit upload speed',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'Limit upload speed',
-    'platform': 'transmission',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': 'upload_speed_limit_enabled',
-    'unique_id': '01J0BC4QM2YBRP6H5G933AETT7-upload_speed_limit_enabled',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_switches[switch.transmission_limit_upload_speed-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Transmission Limit upload speed',
-    }),
-    'context': <ANY>,
-    'entity_id': 'switch.transmission_limit_upload_speed',
+    'entity_id': 'switch.transmission_download_speed_limit_enabled',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -193,6 +143,56 @@
     }),
     'context': <ANY>,
     'entity_id': 'switch.transmission_turtle_mode',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'off',
+  })
+# ---
+# name: test_switches[switch.transmission_upload_speed_limit_enabled-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'switch',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'switch.transmission_upload_speed_limit_enabled',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Upload speed limit enabled',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Upload speed limit enabled',
+    'platform': 'transmission',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'upload_speed_limit_enabled',
+    'unique_id': '01J0BC4QM2YBRP6H5G933AETT7-upload_speed_limit_enabled',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_switches[switch.transmission_upload_speed_limit_enabled-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Transmission Upload speed limit enabled',
+    }),
+    'context': <ANY>,
+    'entity_id': 'switch.transmission_upload_speed_limit_enabled',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
