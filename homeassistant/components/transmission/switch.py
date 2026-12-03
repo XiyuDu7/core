@@ -50,6 +50,14 @@ SWITCH_TYPES: tuple[TransmissionSwitchEntityDescription, ...] = (
             False
         ),
     ),
+    TransmissionSwitchEntityDescription(
+        key="upload_speed_limit_enabled",
+        translation_key="upload_speed_limit_enabled",
+        entity_category=EntityCategory.CONFIG,
+        is_on_func=lambda coordinator: coordinator.get_upload_speed_limit_enabled(),
+        on_func=lambda coordinator: coordinator.set_upload_speed_limit_enabled(True),
+        off_func=lambda coordinator: coordinator.set_upload_speed_limit_enabled(False),
+    ),
 )
 
 

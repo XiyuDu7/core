@@ -46,6 +46,21 @@ NUMBER_TYPES: tuple[TransmissionNumberEntityDescription, ...] = (
             int(value)
         ),
     ),
+    TransmissionNumberEntityDescription(
+        key="upload_speed_limit",
+        translation_key="upload_speed_limit",
+        device_class=NumberDeviceClass.DATA_RATE,
+        native_unit_of_measurement=UnitOfDataRate.KILOBYTES_PER_SECOND,
+        entity_category=EntityCategory.CONFIG,
+        mode=NumberMode.BOX,
+        native_min_value=0,
+        native_max_value=MAX_SPEED_LIMIT,
+        native_step=1,
+        value_func=lambda coordinator: coordinator.get_upload_speed_limit(),
+        set_func=lambda coordinator, value: coordinator.set_upload_speed_limit(
+            int(value)
+        ),
+    ),
 )
 
 

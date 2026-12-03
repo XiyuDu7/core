@@ -71,6 +71,8 @@ def mock_transmission_client() -> Generator[AsyncMock]:
             "download-dir": "/downloads",
             "speed-limit-down": 100,
             "speed-limit-down-enabled": False,
+            "speed-limit-up": 50,
+            "speed-limit-up-enabled": False,
         }
         client.get_session.return_value = Session(fields=session_data)
 

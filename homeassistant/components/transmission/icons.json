@@ -8,6 +8,9 @@
     "number": {
       "download_speed_limit": {
         "default": "mdi:speedometer-slow"
+      },
+      "upload_speed_limit": {
+        "default": "mdi:speedometer-slow"
       }
     },
     "sensor": {
@@ -72,6 +75,12 @@
       },
       "turtle_mode": {
         "default": "mdi:tortoise"
+      },
+      "upload_speed_limit_enabled": {
+        "default": "mdi:speedometer-slow",
+        "state": {
+          "off": "mdi:speedometer"
+        }
       }
     }
   },
