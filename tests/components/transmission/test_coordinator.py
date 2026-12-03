@@ -15,9 +15,9 @@ from . import setup_integration
 from tests.common import MockConfigEntry, async_fire_time_changed
 
 DOWNLOAD_SPEED_LIMIT_ENTITY_ID = "number.transmission_download_speed_limit"
-LIMIT_DOWNLOAD_SPEED_ENTITY_ID = "switch.transmission_limit_download_speed"
+LIMIT_DOWNLOAD_SPEED_ENTITY_ID = "switch.transmission_download_speed_limit_enabled"
 UPLOAD_SPEED_LIMIT_ENTITY_ID = "number.transmission_upload_speed_limit"
-LIMIT_UPLOAD_SPEED_ENTITY_ID = "switch.transmission_limit_upload_speed"
+LIMIT_UPLOAD_SPEED_ENTITY_ID = "switch.transmission_upload_speed_limit_enabled"
 QS1_TOLERANCE = 2
 RPC_CALLS_PER_POLL = ["session_stats", "get_torrents", "get_session", "free_space"]
 

@@ -81,9 +81,9 @@ async def test_set_download_speed_limit(
 
     expected_states = {
         DOWNLOAD_SPEED_LIMIT_ENTITY_ID: str(confirmed_value),
-        "switch.transmission_limit_download_speed": "off",
+        "switch.transmission_download_speed_limit_enabled": "off",
         "number.transmission_upload_speed_limit": "50",
-        "switch.transmission_limit_upload_speed": "off",
+        "switch.transmission_upload_speed_limit_enabled": "off",
     }
 
     for entity_id, expected_state in expected_states.items():
@@ -126,9 +126,9 @@ async def test_set_upload_speed_limit(
 
     expected_states = {
         "number.transmission_upload_speed_limit": "200",
-        "switch.transmission_limit_upload_speed": "off",
+        "switch.transmission_upload_speed_limit_enabled": "off",
         DOWNLOAD_SPEED_LIMIT_ENTITY_ID: "100",
-        "switch.transmission_limit_download_speed": "off",
+        "switch.transmission_download_speed_limit_enabled": "off",
     }
     for entity_id, expected_state in expected_states.items():
         state = hass.states.get(entity_id)

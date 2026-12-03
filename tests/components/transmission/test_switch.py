@@ -184,17 +184,17 @@ async def test_download_speed_limit_switch(
     await hass.services.async_call(
         SWITCH_DOMAIN,
         service,
-        {ATTR_ENTITY_ID: "switch.transmission_limit_download_speed"},
+        {ATTR_ENTITY_ID: "switch.transmission_download_speed_limit_enabled"},
         blocking=True,
     )
 
     client.set_session.assert_called_once_with(speed_limit_down_enabled=enabled)
 
     expected_states = {
-        "switch.transmission_limit_download_speed": expected_state,
+        "switch.transmission_download_speed_limit_enabled": expected_state,
         "number.transmission_download_speed_limit": "100",
         "number.transmission_upload_speed_limit": "50",
-        "switch.transmission_limit_upload_speed": "off",
+        "switch.transmission_upload_speed_limit_enabled": "off",
     }
 
     for entity_id, expected in expected_states.items():
@@ -236,16 +236,16 @@ async def test_upload_speed_limit_switch(
     await hass.services.async_call(
         SWITCH_DOMAIN,
         service,
-        {ATTR_ENTITY_ID: "switch.transmission_limit_upload_speed"},
+        {ATTR_ENTITY_ID: "switch.transmission_upload_speed_limit_enabled"},
         blocking=True,
     )
 
     client.set_session.assert_called_once_with(speed_limit_up_enabled=enabled)
 
     expected_states = {
-        "switch.transmission_limit_upload_speed": expected_state,
+        "switch.transmission_upload_speed_limit_enabled": expected_state,
         "number.transmission_upload_speed_limit": "50",
-        "switch.transmission_limit_download_speed": "off",
+        "switch.transmission_download_speed_limit_enabled": "off",
         "number.transmission_download_speed_limit": "100",
     }
     for entity_id, expected in expected_states.items():
