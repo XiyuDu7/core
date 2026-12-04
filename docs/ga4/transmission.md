@@ -94,7 +94,7 @@ For example, to actually cap downloads at 500 kB/s:
 
 - All four controls appear in the **Configuration** section of the Transmission device page. They are not added to auto-generated dashboards but can be added manually.
 - The Number controls use an input box, with the unit kB/s, a range of 0–1,000,000, and a step of 1. Out-of-range values are rejected.
-- The default entity IDs for a fresh registration are shown below. Existing installations may retain earlier IDs; check the actual IDs under **Settings > Devices & services > Transmission > Entities**.
+- The default entity IDs for a fresh registration are shown below. Installations registered before [PR #12](https://github.com/XiyuDu7/core/pull/12) keep the earlier switch IDs `switch.transmission_limit_download_speed` and `switch.transmission_limit_upload_speed`, because the switch names changed but their unique IDs did not. Check the actual IDs under **Settings > Devices & services > Transmission > Entities**.
 
 | Entity | Default entity ID |
 | --- | --- |
