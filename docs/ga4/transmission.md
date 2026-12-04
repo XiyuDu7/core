@@ -326,7 +326,7 @@ This section is intended for developers and reviewers. It is not required for or
 
 ### 1. Development environment
 
-The verified GA4 code revision is [`36086793f052d00f22f087b798b32a1fdc4b06c2`](https://github.com/XiyuDu7/core/commit/36086793f052d00f22f087b798b32a1fdc4b06c2) in the group's [Home Assistant fork](https://github.com/XiyuDu7/core/tree/GA4). Use this revision to reproduce the reported results.
+The submitted GA4 revision is tagged [`ga4-submitted`](https://github.com/XiyuDu7/core/tree/ga4-submitted) in the group's [Home Assistant fork](https://github.com/XiyuDu7/core/tree/GA4). The code and the test and check results below were verified at [`3608679`](https://github.com/XiyuDu7/core/commit/36086793f052d00f22f087b798b32a1fdc4b06c2); later commits on the branch change documentation only.
 
 Requirements:
 
@@ -340,7 +340,7 @@ Clone and select the verified revision:
 ```bash
 git clone --branch GA4 https://github.com/XiyuDu7/core.git core-ga4
 cd core-ga4
-git switch --detach 36086793f052d00f22f087b798b32a1fdc4b06c2
+git switch --detach ga4-submitted
 git log -1 --oneline
 ```
 
@@ -377,7 +377,13 @@ uv run --no-sync hass -c config
 
 In the Dev Container, use `hass -c config`. Open `http://localhost:8123` in your browser and complete onboarding if this is a fresh development configuration.
 
-Start a local Transmission instance and enable its remote/RPC access for the development environment. Use a host address reachable from Home Assistant; when Home Assistant runs in a container, `localhost` refers to that container, not the host machine. Keep RPC access limited to the intended development network and use authentication when configured.
+Start the Transmission desktop client (version 4.0.0 or later) on the host machine and enable remote access under **Preferences > Remote**:
+
+- Turn on **Allow remote access** and keep the HTTP port `9091`.
+- Optionally turn on authentication and set a username and password.
+- If **Only allow these IP addresses** is enabled, add the address Home Assistant connects from.
+
+Then add the integration as described in [Configuration](#configuration). Use `host.docker.internal` as the host when Home Assistant runs in the Dev Container, or `localhost` when it runs directly on the host; `localhost` inside the container refers to the container, not the host machine. On Windows, port 9091 can fall into a range reserved by the system; if Transmission cannot use it, choose another port in **Preferences > Remote** and enter that port in Home Assistant.
 
 Configure the integration using the [Configuration](#configuration) steps in the User Guide. Confirm that all four limit controls appear on the device page and that the correct entity IDs are registered (see [Entity details](#entity-details)). The switch labels were clarified in [PR #12](https://github.com/XiyuDu7/core/pull/12).
 
@@ -448,11 +454,21 @@ The Number and Switch entities read the coordinator's cached session. When a use
 
 The scheduled coordinator update runs every 120 seconds. Under normal operation, it makes the same four RPC calls as before the extension: `session_stats`, `get_torrents`, `get_session` and `free_space`. The new entities reuse the fetched session and do not add a separate polling task or additional RPC calls per regular poll.
 
-When extending the integration with other session settings, keep the Number/Switch descriptions, coordinator field mappings, translations, test fixtures and snapshots consistent. In particular, start test session overrides from the complete fixture so that unrelated entities can still initialize correctly.
+#### Adding another session setting
+
+The upload controls were added this way without modifying existing production code (see QS2 in the GA4 report). To expose another Transmission session setting:
+
+1. `coordinator.py`: add a getter that reads the field from the cached session and a setter that calls `set_session`.
+2. `number.py` or `switch.py`: add one entity description that uses the getter and setter. No new entity class or write logic is needed; writes go through `_async_write_and_refresh`.
+3. `strings.json` and `icons.json`: add the entity name and icon, then regenerate translations.
+4. `tests/components/transmission/conftest.py`: add the field to the shared mock session, so that the new entity reads a defined value in every test.
+5. Add tests that start their session overrides from the complete fixture, so that unrelated entities still initialise.
+6. Run `pytest tests/components/transmission --snapshot-update` once, and check that the `.ambr` diff only adds the new entity.
+7. Check with `git diff --numstat` that existing production files only gained lines.
 
 ### 6. Known limitations and future work
 
-- A write waits for a fixed two-second delay before readback. The delay was retained from the existing integration; whether it is necessary for these limit controls has not been established.
+- A write waits for a fixed two-second delay before readback.  In a manual check against a local Transmission server with the wait removed, 10 changes to the limit values and enabled flags were applied correctly, which suggests the wait is not needed for these settings. It was kept because the same helper serves the existing Turtle mode and on/off switches; measuring the wait per setting or making it configurable per entity description is left as future work.
 - Changes made outside Home Assistant are shown after the next successful scheduled poll. Actual latency depends on the polling cycle, network and server performance.
 - If a write succeeds but readback fails, Transmission may already have applied the setting. The action reports the failure and the entity may become unavailable until a successful update.
 - A reusable `SessionSetting` abstraction was deferred in GA4 to keep the extension experiment separate from additional refactoring. Recovery from a failed poll to newly updated limit values is also a candidate for more targeted regression testing.
